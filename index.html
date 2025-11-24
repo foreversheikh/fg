@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 3rd Anniversary Nida!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        .font-handwriting { font-family: 'Great Vibes', cursive; }
+        .font-body { font-family: 'Nunito', sans-serif; }
+
+        /* --- Background Animation --- */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body {
+            background: linear-gradient(-45deg, #fff0f3, #ffe3e3, #ffc2d1, #fff0f3);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        /* --- Welcome Screen Styles --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ff4d6d;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s ease-in-out, opacity 0.8s ease-in-out;
+        }
+        
+        .big-envelope {
+            font-size: 80px; /* Adjusted for mobile */
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+            transition: transform 0.3s;
+        }
+        @media (min-width: 768px) { .big-envelope { font-size: 100px; } }
+
+        .big-envelope:hover {
+            transform: scale(1.1);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- Main Content Transition --- */
+        #main-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            filter: blur(5px);
+        }
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* --- Envelope Styles --- */
+        .envelope-container {
+            perspective: 1000px;
+            cursor: pointer;
+            /* Prevent highlight on tap for mobile */
+            -webkit-tap-highlight-color: transparent; 
+        }
+        .envelope {
+            position: relative;
+            background: #ff4d6d;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .envelope:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(255, 77, 109, 0.3);
+        }
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: rgba(255,255,255,0.2);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+        
+        /* --- Modal/Popup Styles --- */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 240, 243, 0.6); /* Slightly darker for readability */
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            padding: 20px; /* Add padding for mobile edges */
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .letter-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 400px;
+            transform: translateY(50px) scale(0.9);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            border: 4px solid white;
+            outline: 2px dashed #ffccd5;
+        }
+        .modal-backdrop.active .letter-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* --- Tiny Heart Rain --- */
+        .heart-bg {
+            position: fixed;
+            color: #ff4d6d;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 10px; 
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="font-body text-slate-800 overflow-x-hidden min-h-screen pb-20">
+
+    <!-- WELCOME SCREEN (The "Latter" Cover) -->
+    <div id="welcome-screen" onclick="enterSite()">
+        <div class="big-envelope">💌</div>
+        <h1 class="font-handwriting text-4xl md:text-5xl text-white mt-6 drop-shadow-md text-center px-4">It's for you</h1>
+        <p class="text-rose-100 mt-2 text-sm animate-bounce">Tap to open</p>
+    </div>
+
+    <!-- MAIN CONTENT (Initially Hidden) -->
+    <div id="main-content">
+        <!-- HEADER -->
+        <header class="text-center pt-10 mb-8 relative z-10 px-4">
+            <h1 class="font-handwriting text-5xl md:text-7xl text-rose-600 mb-2 drop-shadow-sm">Happy Anniversary!</h1>
+            <h2 class="text-xl md:text-2xl text-slate-600">Nida</h2>
+            <div class="w-16 h-1 bg-rose-400 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <!-- TIMER SECTION -->
+        <div class="container mx-auto px-4 relative z-10 mb-12">
+            <div class="max-w-3xl mx-auto bg-white/60 backdrop-blur-sm rounded-3xl shadow-lg p-6 border border-rose-100">
+                <p class="text-center text-slate-500 mb-4 uppercase tracking-widest text-xs font-bold">3 Years of Love</p>
+                <!-- Optimized Grid for Mobile: 2 cols on phone, 4 on desktop -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white/50 rounded-lg p-2"><span id="days" class="block text-3xl font-bold text-rose-600 font-handwriting">00</span><span class="text-xs text-slate-500">Days</span></div>
+                    <div class="bg-white/50 rounded-lg p-2"><span id="hours" class="block text-3xl font-bold text-rose-600 font-handwriting">00</span><span class="text-xs text-slate-500">Hrs</span></div>
+                    <div class="bg-white/50 rounded-lg p-2"><span id="minutes" class="block text-3xl font-bold text-rose-600 font-handwriting">00</span><span class="text-xs text-slate-500">Mins</span></div>
+                    <div class="bg-white/50 rounded-lg p-2"><span id="seconds" class="block text-3xl font-bold text-rose-600 font-handwriting">00</span><span class="text-xs text-slate-500">Secs</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6 ENVELOPES GRID -->
+        <div class="container mx-auto px-4 max-w-5xl relative z-10">
+            <h3 class="text-center text-rose-500 mb-8 font-handwriting text-3xl">Tap a letter to open...</h3>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-10">
+                <!-- Envelope 1 -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(0)">
+                    <div class="envelope w-full h-full bg-rose-400">
+                        <span class="text-4xl md:text-5xl filter drop-shadow-md">💌</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">Open Me 1st</div>
+                    </div>
+                </div>
+                <!-- Envelope 2 -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(1)">
+                    <div class="envelope w-full h-full bg-rose-500">
+                        <span class="text-4xl md:text-5xl filter drop-shadow-md">💌</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">No.... Open Me 1st</div>
+                    </div>
+                </div>
+                <!-- Envelope 3 -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(2)">
+                    <div class="envelope w-full h-full bg-rose-400">
+                        <span class="text-4xl md:text-5xl filter drop-shadow-md">💌</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">I Have More Love So Open Me 1st</div>
+                    </div>
+                </div>
+                <!-- Envelope 4 -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(3)">
+                    <div class="envelope w-full h-full bg-rose-500">
+                        <span class="text-4xl md:text-5xl filter drop-shadow-md">💌</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">I Have Best Moment So Open Me 1st</div>
+                    </div>
+                </div>
+                <!-- Envelope 5 -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(4)">
+                    <div class="envelope w-full h-full bg-rose-400">
+                        <span class="text-4xl md:text-5xl filter drop-shadow-md">💌</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">Open Me Plz....</div>
+                    </div>
+                </div>
+                <!-- Envelope 6 (The Main Letter) -->
+                <div class="envelope-container h-36 md:h-40" onclick="openLetter(5)">
+                    <div class="envelope w-full h-full bg-rose-600 animate-pulse">
+                        <span class="text-5xl md:text-6xl filter drop-shadow-md">❤️</span>
+                        <div class="absolute bottom-3 text-white font-bold text-xs md:text-sm tracking-wide">For My Wife</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-16 text-slate-400 text-xs pb-8 relative z-10">
+            Made with ❤️ by Adil
+        </footer>
+    </div>
+
+    <!-- MODAL (Hidden by default) -->
+    <div id="modal" class="modal-backdrop" onclick="closeLetter(event)">
+        <div class="letter-card flex flex-col items-center text-center" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeModalBtn()" class="absolute top-2 right-3 text-rose-400 hover:text-rose-600 text-2xl p-2">&times;</button>
+            
+            <!-- Dynamic Content Area -->
+            <div id="modal-content" class="w-full">
+                <!-- Image -->
+                <div class="w-full h-48 bg-gray-100 rounded-lg mb-4 overflow-hidden shadow-inner">
+                    <img id="modal-img" src="" class="w-full h-full object-cover">
+                </div>
+                <!-- Text -->
+                <h4 id="modal-title" class="font-handwriting text-3xl text-rose-600 mb-2">Title</h4>
+                <div class="h-px w-20 bg-rose-200 mx-auto mb-4"></div>
+                <p id="modal-text" class="text-slate-700 text-sm leading-relaxed px-2">Message goes here...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION START ---
+        // Date: Nov 25, 2022
+        var weddingDate = new Date(2022, 10, 25, 0, 0, 0).getTime(); 
+        
+        // --- CONTENT FOR THE 6 LETTERS ---
+        // You can change the image URLs and messages here!
+        const letters = [
+            {
+                title: "The Beginning",
+                img: "https://images.pexels.com/photos/1378723/pexels-photo-1378723.jpeg",
+                text: "Remember when we started this journey? Looking back, it was the best decision of my life."
+            },
+            {
+                title: "My Happiness",
+                img: "https://images.pexels.com/photos/2061284/pexels-photo-2061284.jpeg",
+                text: "You bring so much joy into my world. Your smile is still my favorite thing to see every day."
+            },
+            {
+                title: "Adventures",
+                img: "https://images.pexels.com/photos/845716/pexels-photo-845716.jpeg",
+                text: "Whether we are going out or just staying home, every moment is an adventure with you."
+            },
+            {
+                title: "My Rock",
+                img: "https://images.pexels.com/photos/2144300/pexels-photo-2144300.jpeg",
+                text: "Thank you for always supporting me. You are my strength, my peace, and my home."
+            },
+            {
+                title: "Laughter",
+                img: "https://images.pexels.com/photos/4352151/pexels-photo-4352151.jpeg",
+                text: "Life is so much better when we are laughing together. Here's to a million more smiles."
+            },
+            {
+                // THE FINAL MAIN LETTER
+                title: "My Dearest Nida",
+                img: "https://images.pexels.com/photos/2226/food-couple-sweet-married.jpg",
+                text: `Happy 3rd Anniversary, my love.<br><br>
+                       These past 1,095 days have been magical. Thank you for being my partner, my best friend, and my everything. 
+                       I promise to love you more with every passing second.<br><br>
+                       <strong>Forever Yours,<br>Adil</strong>`
+            }
+        ];
+        // --- CONFIGURATION END ---
+
+        function enterSite() {
+            // Hide Welcome Screen
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.style.opacity = '0';
+            welcomeScreen.style.pointerEvents = 'none';
+            
+            // Show Main Content
+            const mainContent = document.getElementById('main-content');
+            mainContent.classList.add('visible');
+
+            // Start Heart Rain
+            setInterval(createHeart, 200); 
+        }
+
+        // Timer Logic
+        setInterval(function() {
+            const now = new Date().getTime();
+            const distance = now - weddingDate;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days;
+            document.getElementById("hours").innerText = hours;
+            document.getElementById("minutes").innerText = minutes;
+            document.getElementById("seconds").innerText = seconds;
+        }, 1000);
+
+        // Modal Logic
+        function openLetter(index) {
+            const data = letters[index];
+            document.getElementById('modal-img').src = data.img;
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-text').innerHTML = data.text; 
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeLetter(e) {
+            // Close if clicking backdrop
+            if (e.target.id === 'modal') {
+                document.getElementById('modal').classList.remove('active');
+            }
+        }
+
+        function closeModalBtn() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Tiny Floating Heart Animation
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤'; 
+            
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 3 + "s"; 
+            const size = Math.random() * 8 + 8; 
+            heart.style.fontSize = size + "px";
+            heart.style.animationName = "floatUp";
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
